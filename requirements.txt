@@ -1,0 +1,11 @@
+pydantic>=2
+rank-bm25==0.2.2
+litellm
+cairosvg
+python-dotenv
+pytest
+pillow
+torch
+torchvision
+pypdf
+streamlit

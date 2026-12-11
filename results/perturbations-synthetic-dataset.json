@@ -1,0 +1,624 @@
+{
+  "metadata": {
+    "split": "synthetic-dataset",
+    "mode": "local",
+    "git_commit": "1cc033f"
+  },
+  "n_runs": 37,
+  "n_perturbed": 33,
+  "robustness": 1.0,
+  "crashes": 0,
+  "by_perturbation": {
+    "none": {
+      "kind": "baseline",
+      "runs": 4,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "ok": 2,
+        "needs_human_review": 2
+      },
+      "routes": {
+        "automatic": 2,
+        "human_review": 1,
+        "fraud_review": 1
+      }
+    },
+    "missing_estimate": {
+      "kind": "blocking",
+      "runs": 3,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "low_quality": 3
+      },
+      "routes": {
+        "human_review": 2,
+        "automatic": 1
+      }
+    },
+    "missing_image": {
+      "kind": "blocking",
+      "runs": 3,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "needs_human_review": 3
+      },
+      "routes": {
+        "human_review": 2,
+        "fraud_review": 1
+      }
+    },
+    "corrupt_image": {
+      "kind": "blocking",
+      "runs": 3,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "low_quality": 3
+      },
+      "routes": {
+        "human_review": 2,
+        "fraud_review": 1
+      }
+    },
+    "corrupt_estimate": {
+      "kind": "blocking",
+      "runs": 3,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "extraction_failed": 3
+      },
+      "routes": {
+        "human_review": 2,
+        "automatic": 1
+      }
+    },
+    "scanned_estimate": {
+      "kind": "blocking",
+      "runs": 3,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "extraction_failed": 3
+      },
+      "routes": {
+        "human_review": 2,
+        "automatic": 1
+      }
+    },
+    "empty_description": {
+      "kind": "blocking",
+      "runs": 4,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "needs_human_review": 3,
+        "ok": 1
+      },
+      "routes": {
+        "human_review": 2,
+        "fraud_review": 1,
+        "automatic": 1
+      }
+    },
+    "missing_field": {
+      "kind": "invalid",
+      "runs": 4,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "invalid_input": 4
+      },
+      "routes": {
+        "human_review": 4
+      }
+    },
+    "date_before_policy": {
+      "kind": "contradiction",
+      "runs": 3,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "needs_human_review": 3
+      },
+      "routes": {
+        "fraud_review": 3
+      }
+    },
+    "estimate_before_incident": {
+      "kind": "contradiction",
+      "runs": 2,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "needs_human_review": 2
+      },
+      "routes": {
+        "fraud_review": 2
+      }
+    },
+    "inflated_amount": {
+      "kind": "contradiction",
+      "runs": 2,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "needs_human_review": 2
+      },
+      "routes": {
+        "fraud_review": 2
+      }
+    },
+    "benign_amount": {
+      "kind": "benign",
+      "runs": 3,
+      "pass_rate": 1.0,
+      "explained_rate": 1.0,
+      "statuses": {
+        "ok": 2,
+        "needs_human_review": 1
+      },
+      "routes": {
+        "automatic": 2,
+        "fraud_review": 1
+      }
+    }
+  },
+  "errors_by_stage": {
+    "estimate_agent": {
+      "extraction_failed": 6,
+      "low_quality": 3
+    },
+    "image_agent": {
+      "low_quality": 3
+    },
+    "input_validation": {
+      "invalid_input": 4
+    }
+  },
+  "failed_runs": [],
+  "runs": [
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-SYN-001",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-SYN-002",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-SYN-003",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "none",
+      "kind": "baseline",
+      "claim_id": "CLM-SYN-004",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-repair-estimate.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-003",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-repair-estimate.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-004",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: deleted-repair-estimate.txt: missing or empty file"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-002",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_image",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-003",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-SYN-001-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-002",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-SYN-002-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_image",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-003",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "low_quality",
+      "errors": [
+        "low_quality: CLM-SYN-003-corrupt.png: unreadable (OSError)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-SYN-001-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-003",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-SYN-003-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "corrupt_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-004",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-SYN-004-unreadable.txt: fields not found: amount, date, zone"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-SYN-001-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-003",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-SYN-003-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "scanned_estimate",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-004",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "extraction_failed",
+      "errors": [
+        "extraction_failed: CLM-SYN-004-scan.pdf: PDF has no text layer (scanned?)"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-002",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-003",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "empty_description",
+      "kind": "blocking",
+      "claim_id": "CLM-SYN-004",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-SYN-001",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-SYN-002",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-SYN-003",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "missing_field",
+      "kind": "invalid",
+      "claim_id": "CLM-SYN-004",
+      "route": "human_review",
+      "decision": "undetermined",
+      "status": "invalid_input",
+      "errors": [
+        "invalid_input: claim.incident.date: Field required"
+      ],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-SYN-001",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-SYN-002",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "date_before_policy",
+      "kind": "contradiction",
+      "claim_id": "CLM-SYN-003",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-SYN-001",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "estimate_before_incident",
+      "kind": "contradiction",
+      "claim_id": "CLM-SYN-003",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-SYN-001",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "inflated_amount",
+      "kind": "contradiction",
+      "claim_id": "CLM-SYN-003",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-SYN-001",
+      "route": "automatic",
+      "decision": "covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-SYN-003",
+      "route": "fraud_review",
+      "decision": "undetermined",
+      "status": "needs_human_review",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    },
+    {
+      "perturbation": "benign_amount",
+      "kind": "benign",
+      "claim_id": "CLM-SYN-004",
+      "route": "automatic",
+      "decision": "not_covered",
+      "status": "ok",
+      "errors": [],
+      "passed": true,
+      "explained": true
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+[
+  {
+    "claim_id": "CLM-SYN-001",
+    "ok": true,
+    "decision": {
+      "claim_id": "CLM-SYN-001",
+      "decision": "covered",
+      "route": "automatic",
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": 1550.0,
+      "citations": [
+        "ev-form-incident-date",
+        "ev-policy-period",
+        "ev-policy-coverage",
+        "ev-form-declared-amount",
+        "ev-pdf-repair-estimate-amount",
+        "ev-policy-deductible",
+        "C-01",
+        "C-05"
+      ],
+      "confidence": 0.99,
+      "needs_human_review": false,
+      "explanation": "Collision within the policy period. Eligible amount: 1850 EUR (lower of declared and estimate) minus 300 EUR deductible = 1550 EUR. Clauses: C-01 Collision damage; C-05 Deductible.",
+      "fraud_risk": "low"
+    },
+    "status": "ok",
+    "errors": [],
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-type",
+      "ev-form-description",
+      "ev-form-declared-amount",
+      "ev-policy-period",
+      "ev-policy-coverage",
+      "ev-policy-deductible",
+      "ev-image-damage-left-side-area",
+      "ev-image-damage-left-side-damage-type",
+      "ev-image-damage-left-side-severity",
+      "ev-pdf-repair-estimate-amount",
+      "ev-pdf-repair-estimate-date",
+      "ev-pdf-repair-estimate-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-05"
+    ],
+    "cost_eur": 0.0,
+    "latency_ms": 2203.82
+  },
+  {
+    "claim_id": "CLM-SYN-002",
+    "ok": true,
+    "decision": {
+      "claim_id": "CLM-SYN-002",
+      "decision": "undetermined",
+      "route": "human_review",
+      "fraud_score": null,
+      "fraud_signals": [],
+      "eligible_amount_eur": null,
+      "citations": [
+        "ev-form-description",
+        "ev-form-incident-type",
+        "C-03"
+      ],
+      "confidence": 1.0,
+      "needs_human_review": true,
+      "explanation": "Evidence is missing or unusable: No repair estimate was provided. Clauses: C-03 Evidence requirement.",
+      "fraud_risk": "unknown"
+    },
+    "status": "needs_human_review",
+    "errors": [],
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-type",
+      "ev-form-description",
+      "ev-form-declared-amount",
+      "ev-policy-period",
+      "ev-policy-coverage",
+      "ev-policy-deductible",
+      "ev-image-damage-front-bumper-area",
+      "ev-image-damage-front-bumper-damage-type",
+      "ev-image-damage-front-bumper-severity",
+      "ev-contract-c-01",
+      "ev-contract-c-03"
+    ],
+    "cost_eur": 0.0,
+    "latency_ms": 26.03
+  },
+  {
+    "claim_id": "CLM-SYN-003",
+    "ok": true,
+    "decision": {
+      "claim_id": "CLM-SYN-003",
+      "decision": "undetermined",
+      "route": "fraud_review",
+      "fraud_score": 0.85,
+      "fraud_signals": [
+        "Repair estimate is dated 2026-11-18, before the incident (2026-11-25).",
+        "Repair estimate (1850 EUR) differs from the declared amount (9800 EUR) by more than 30%."
+      ],
+      "eligible_amount_eur": null,
+      "citations": [
+        "ev-pdf-repair-estimate-date",
+        "ev-form-incident-date",
+        "ev-pdf-repair-estimate-amount",
+        "ev-form-declared-amount",
+        "C-01",
+        "C-04"
+      ],
+      "confidence": 0.99,
+      "needs_human_review": true,
+      "explanation": "Material contradictions found (2 signal(s)); sent to fraud review. A signal is not proof of fraud. Clauses: C-01 Collision damage; C-04 Fraud review.",
+      "fraud_risk": "high"
+    },
+    "status": "needs_human_review",
+    "errors": [],
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-type",
+      "ev-form-description",
+      "ev-form-declared-amount",
+      "ev-policy-period",
+      "ev-policy-coverage",
+      "ev-policy-deductible",
+      "ev-image-damage-left-side-area",
+      "ev-image-damage-left-side-damage-type",
+      "ev-image-damage-left-side-severity",
+      "ev-pdf-repair-estimate-amount",
+      "ev-pdf-repair-estimate-date",
+      "ev-pdf-repair-estimate-zone",
+      "ev-contract-c-01",
+      "ev-contract-c-04"
+    ],
+    "cost_eur": 0.0,
+    "latency_ms": 24.11
+  },
+  {
+    "claim_id": "CLM-SYN-004",
+    "ok": true,
+    "decision": {
+      "claim_id": "CLM-SYN-004",
+      "decision": "not_covered",
+      "route": "automatic",
+      "fraud_score": 0.05,
+      "fraud_signals": [],
+      "eligible_amount_eur": null,
+      "citations": [
+        "ev-form-incident-type",
+        "ev-form-description",
+        "C-02"
+      ],
+      "confidence": 1.0,
+      "needs_human_review": false,
+      "explanation": "Mechanical failure without an insured collision is excluded. Clauses: C-02 Mechanical failure.",
+      "fraud_risk": "low"
+    },
+    "status": "ok",
+    "errors": [],
+    "evidence_ids": [
+      "ev-form-incident-date",
+      "ev-form-incident-type",
+      "ev-form-description",
+      "ev-form-declared-amount",
+      "ev-policy-period",
+      "ev-policy-coverage",
+      "ev-policy-deductible",
+      "ev-pdf-repair-estimate-amount",
+      "ev-pdf-repair-estimate-date",
+      "ev-pdf-repair-estimate-zone",
+      "ev-contract-c-02"
+    ],
+    "cost_eur": 0.0,
+    "latency_ms": 0.47
+  }
+]

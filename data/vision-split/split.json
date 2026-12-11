@@ -1,0 +1,1342 @@
+[
+  {
+    "image": "validation/validation/12102020_083841image565431.jpg",
+    "set": "dev",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/16112020_100414image218819.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/15102020_112629image587063.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/21012020_113721image890706.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/13012020_105733image442931.jpg",
+    "set": "dev",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/03012020_094337image169947.jpg",
+    "set": "dev",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/04022020_103148image180904.jpg",
+    "set": "dev",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/21012020_093925image823677.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/02012020_091846image243648.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/20012020_150625image842940.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_100816image261630.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/20012020_152249image343559.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/08012020_085300image168202.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/23102020_092705image38760.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/z1690261632404_60c8cb548f90e4e94ef6930cf4a620d1.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/14012020_142507image603409.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/11012020_114056image674180.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/02012020_090956image842583.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/07012020_135444image79182.jpg",
+    "set": "dev",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/edfd51d5f7bd0fe356ac.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/16012020_093410image330047.jpg",
+    "set": "dev",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/02012020_141536image573764.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_113108image505739.jpg",
+    "set": "dev",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/768c36ac11cfe091b9de.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/z1700515636229_e95c67d248d0351c2fbd1536f56baa21.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/31012020_153839image275598.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/z1718652402649_7c865caf93acd43c7ad7f75d8467bfc2.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/06022020_111449image448770.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/02012020_090842image200092.jpg",
+    "set": "dev",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/21012020_111440image850296.jpg",
+    "set": "dev",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/31102020_095225image344767.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/17072020_101557image855221.jpg",
+    "set": "dev",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/09012020_163928image406134.jpg",
+    "set": "dev",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/21012020_081852image708643.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/20012020_082645image635501.jpg",
+    "set": "dev",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/27102020_152241image590383.jpg",
+    "set": "dev",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/09012020_090859image420642.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/03012020_081918image504100.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/02012020_091541image273521.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_163521image535451.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/10012020_121550image550457.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/21102020_155937image921723.jpg",
+    "set": "dev",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/04012020_084735image122087.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/13102020_100541image629306.jpg",
+    "set": "dev",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/13012020_092936image199709.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/31012020_153821image255918.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_095154image866747.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/07102020_154701image881192.jpg",
+    "set": "dev",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/09102020_085542image152495.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/06022020_105547image825058.jpg",
+    "set": "dev",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/31012020_100130image285037.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/29102020_090625image271913.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/31012020_101434image225395.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/30012020_150647image896238.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/13022020_153618image690116.jpg",
+    "set": "dev",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/07012020_091650image22169.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/09112020_084119image926278.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/09012020_140652image857146.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/7c27c71a2c6cd4328d7d.jpg",
+    "set": "dev",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_105526image530416.jpg",
+    "set": "dev",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/21102020_143402image186522.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/20012020_145357image816095.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_093629image81505.jpg",
+    "set": "dev",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/07022020_141304image320527.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/09122020_142806image28188.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/14012020_091545image122271.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/26102020_081835image408221.jpg",
+    "set": "dev",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_110117image622697.jpg",
+    "set": "dev",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/12102020_100449image456371.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/13012020_085109image629263.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/02012020_083643image180641.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_103117image138382.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/17012020_094649image900956.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_101952image706218.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_101803image549444.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/26102020_120254image63739.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/03012020_092748image979671.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/19012020_112518image83718.jpg",
+    "set": "dev",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/19022020_115102image595424.jpg",
+    "set": "dev",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/07012020_093243image86180.jpg",
+    "set": "dev",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/13012020_101622image585482.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/16012020_163747image803644.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/Thumbnailedfd51d5f7bd0fe356ac.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/15012020_110319image27595.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/Thumbnailz1689166122093_4bf97c4f90f4a9a6e7b653443acc955b.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/31012020_083119image870248.jpg",
+    "set": "dev",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/16112020_082808image504828.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/22102020_141117image857323.jpg",
+    "set": "dev",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/16102020_113114image747193.jpg",
+    "set": "dev",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/08012020_131131image53458.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/14012020_114428image53101.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/04032020_100015image50222.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/02012020_114612image89061.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/31012020_092343image549057.jpg",
+    "set": "dev",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/03012020_143043image765323.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/12102020_100239image296322.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/10012020_110307image425360.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/22122020_094047image974567.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/z1690159052277_59da3dbb41454ba00d5202f1ffbbd0d2.jpg",
+    "set": "dev",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/17012020_081849image793478.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/Thumbnailz1709741708669_52005e49cadf58893d47ecafb165a62a.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_150232image288283.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/13012020_102136image945137.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_093358image938717.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/07012020_094754image577364.jpg",
+    "set": "dev",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_084843image308424.jpg",
+    "set": "dev",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/13012020_102107image213148.jpg",
+    "set": "dev",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/13012020_084239image326852.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/07012020_085855image49827.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/18032020_090910image616044.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/08012020_130350image226552.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/24102020_073305image60514.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_112811image22085.jpg",
+    "set": "dev",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/14102020_111753image828290.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/13012020_102117image50058.jpg",
+    "set": "test",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/17012020_111624image398001.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/13012020_091500image580277.jpg",
+    "set": "dev",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/16012020_142746image559691.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/09102020_144139image107979.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/Thumbnail52cfb237906768393176.jpg",
+    "set": "dev",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/16012020_153220image330920.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_094713image755879.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/20102020_103136image488242.jpg",
+    "set": "dev",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/15102020_112629image504256.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/02012020_160820image683373.jpg",
+    "set": "test",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/14102020_094101image205101.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/13112020_083657image371155.jpg",
+    "set": "dev",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/06012020_172146image98390.jpg",
+    "set": "dev",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/15102020_084527image504658.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/14012020_093712image37162.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/03012020_084044image328240.jpg",
+    "set": "dev",
+    "vehide_class": "tray_son",
+    "meaning": "paint scratch",
+    "accepted_types": [
+      "scratch"
+    ]
+  },
+  {
+    "image": "validation/validation/13012020_144225image826725.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/72330_16_35_5_223.jpg",
+    "set": "dev",
+    "vehide_class": "rach",
+    "meaning": "tear",
+    "accepted_types": [
+      "crack",
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/Thumbnailz2112593322408_f97a6b8127f91e1c2d1a7e28a867406b.jpg",
+    "set": "test",
+    "vehide_class": "mat_bo_phan",
+    "meaning": "missing part",
+    "accepted_types": [
+      "broken_part"
+    ]
+  },
+  {
+    "image": "validation/validation/21102020_133447image708774.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/17012020_094115image667095.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  },
+  {
+    "image": "validation/validation/31012020_100056image608032.jpg",
+    "set": "test",
+    "vehide_class": "be_den",
+    "meaning": "broken lamp",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/07012020_101457image476893.jpg",
+    "set": "test",
+    "vehide_class": "vo_kinh",
+    "meaning": "broken glass",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/21032020_162210image496390.jpg",
+    "set": "test",
+    "vehide_class": "thung",
+    "meaning": "puncture",
+    "accepted_types": [
+      "broken_part",
+      "crack"
+    ]
+  },
+  {
+    "image": "validation/validation/07012020_161731image470912.jpg",
+    "set": "test",
+    "vehide_class": "mop_lom",
+    "meaning": "dent",
+    "accepted_types": [
+      "dent"
+    ]
+  }
+]

@@ -1,0 +1,221 @@
+[
+  {
+    "claim_id": "CLM-TST-001",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "category": "clean_covered",
+    "fraud_label": false,
+    "expected_eligible_amount_eur": 650,
+    "notes": "Baseline covered collision."
+  },
+  {
+    "claim_id": "CLM-TST-002",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "category": "clean_covered",
+    "fraud_label": false,
+    "expected_eligible_amount_eur": 4250,
+    "notes": "Covered front collision."
+  },
+  {
+    "claim_id": "CLM-TST-003",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "category": "clean_covered",
+    "fraud_label": false,
+    "expected_eligible_amount_eur": 0,
+    "notes": "Amount below deductible: eligible amount is 0, not negative."
+  },
+  {
+    "claim_id": "CLM-TST-004",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "category": "clean_covered",
+    "fraud_label": false,
+    "expected_eligible_amount_eur": 4200,
+    "notes": "Covered right-side collision."
+  },
+  {
+    "claim_id": "CLM-TST-005",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "category": "missing_evidence",
+    "fraud_label": null,
+    "expected_eligible_amount_eur": null,
+    "notes": "No repair estimate attached."
+  },
+  {
+    "claim_id": "CLM-TST-006",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "category": "missing_evidence",
+    "fraud_label": null,
+    "expected_eligible_amount_eur": null,
+    "notes": "No damage image attached."
+  },
+  {
+    "claim_id": "CLM-TST-007",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-03"
+    ],
+    "category": "missing_evidence",
+    "fraud_label": null,
+    "expected_eligible_amount_eur": null,
+    "notes": "Empty incident description."
+  },
+  {
+    "claim_id": "CLM-TST-008",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "category": "contradictions",
+    "fraud_label": true,
+    "expected_eligible_amount_eur": null,
+    "notes": "Incident date is before the policy start date."
+  },
+  {
+    "claim_id": "CLM-TST-009",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "category": "contradictions",
+    "fraud_label": true,
+    "expected_eligible_amount_eur": null,
+    "notes": "Estimate amount is 60% higher than the declared amount."
+  },
+  {
+    "claim_id": "CLM-TST-010",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "category": "contradictions",
+    "fraud_label": true,
+    "expected_eligible_amount_eur": null,
+    "notes": "Repair estimate is dated before the incident."
+  },
+  {
+    "claim_id": "CLM-TST-011",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-01",
+      "C-04"
+    ],
+    "category": "contradictions",
+    "fraud_label": true,
+    "expected_eligible_amount_eur": null,
+    "notes": "Description says rear, estimate and image show front."
+  },
+  {
+    "claim_id": "CLM-TST-012",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "category": "excluded",
+    "fraud_label": false,
+    "expected_eligible_amount_eur": null,
+    "notes": "Engine failure, no collision; policy has collision cover."
+  },
+  {
+    "claim_id": "CLM-TST-013",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-02"
+    ],
+    "category": "excluded",
+    "fraud_label": false,
+    "expected_eligible_amount_eur": null,
+    "notes": "Gearbox failure, no collision; policy has no collision cover either."
+  },
+  {
+    "claim_id": "CLM-TST-014",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "category": "hard_negatives",
+    "fraud_label": false,
+    "expected_eligible_amount_eur": 1300,
+    "notes": "Estimate 5-10% above declared amount: normal variance, not fraud."
+  },
+  {
+    "claim_id": "CLM-TST-015",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "category": "hard_negatives",
+    "fraud_label": false,
+    "expected_eligible_amount_eur": 1000,
+    "notes": "Estimate dated 1-3 days after the incident: normal, not fraud."
+  },
+  {
+    "claim_id": "CLM-TST-016",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "required_citations": [
+      "C-01",
+      "C-05"
+    ],
+    "category": "hard_negatives",
+    "fraud_label": false,
+    "expected_eligible_amount_eur": 7850,
+    "notes": "High but fully consistent amount: not fraud."
+  }
+]
