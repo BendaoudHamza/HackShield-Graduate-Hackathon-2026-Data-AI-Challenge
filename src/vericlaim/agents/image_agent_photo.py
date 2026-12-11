@@ -57,6 +57,9 @@ DAMAGE_CLASSES = frozenset(
         "tire flat",
         "deformed body",
         "missing part",
+        "missing_part",
+        "broken_lamp",
+        "broken_glass",
         "tear",
         "puncture",
     }
