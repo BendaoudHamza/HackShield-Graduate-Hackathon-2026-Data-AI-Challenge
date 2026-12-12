@@ -37,10 +37,11 @@ models, in [results/eval-dev.json](results/eval-dev.json):
 | Fraud flags: precision / recall | 1.0 / 1.0 |
 | Cited ids that exist in the EvidenceStore | 100 % |
 | Claims sent to a person | 49 % |
-| Time per claim, mean / p95, every model local | 17 s / 36 s |
+| Time per claim, mean / p95, every model local | 16 s / 34 s |
 
 The labels are synthetic: these numbers show that the contract is applied consistently and resists bad files and
-injections, not how much real fraud is caught.
+injections, not how much real fraud is caught. Every model's own results, with the statistics behind them:
+[RESULTS.md](RESULTS.md).
 
 ## Demarrage rapide
 
