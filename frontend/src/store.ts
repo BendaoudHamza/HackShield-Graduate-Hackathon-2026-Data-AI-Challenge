@@ -41,6 +41,28 @@ function getConfigurationError() {
 export const configurationError = getConfigurationError()
 export const supabase = url && clientKey && !configurationError ? createClient(url, clientKey) : null
 
+// Direct access opens the workspace without a sign-in screen: the app signs in with this one
+// account itself. Vite puts these values in the browser bundle, so use a dedicated workspace
+// account, keep them in frontend/.env.local, and never set them on a public deployment.
+const directEmail = import.meta.env.VITE_DIRECT_ACCESS_EMAIL?.trim()
+const directPassword = import.meta.env.VITE_DIRECT_ACCESS_PASSWORD
+export const directAccess = supabase && directEmail && directPassword
+  ? { email: directEmail.toLowerCase(), password: String(directPassword) }
+  : null
+
+let directAccessAttempt: Promise<string | null> | null = null
+
+/** Signs in with the direct-access account; resolves to an error message, or null on success. */
+export function openDirectAccess(): Promise<string | null> {
+  if (!supabase || !directAccess) return Promise.resolve('Direct access is not configured.')
+  // React may run the effect twice in development; both calls share one sign-in.
+  directAccessAttempt ??= supabase.auth.signInWithPassword(directAccess)
+    .then(({ error }) => error?.message ?? null)
+    .catch((error: unknown) => error instanceof Error ? error.message : 'The sign-in request failed.')
+    .finally(() => { directAccessAttempt = null })
+  return directAccessAttempt
+}
+
 type Client = NonNullable<typeof supabase>
 type SaveDraftInput = {
   id?: string

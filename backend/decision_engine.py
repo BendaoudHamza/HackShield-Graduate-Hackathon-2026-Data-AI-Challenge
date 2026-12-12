@@ -61,7 +61,8 @@ def assess_claim(run):
             run["evidence"].append({
                 "evidence_id": identifier,
                 "kind": "finding",
-                "field": key,
+                # The evidence table requires snake_case field names.
+                "field": key.replace("-", "_"),
                 "value": {
                     "declared": left,
                     "observed": right,

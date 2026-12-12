@@ -20,7 +20,7 @@ const resultSchema = z.object({
   fraud_score: z.number().min(0).max(1).nullable().optional(),
   explanations: z.array(z.string()).optional(),
   citations: z.array(z.string()).default([]),
-  evidence_store: z.object({ evidences: z.array(evidenceSchema) }).optional(),
+  evidence_store: z.object({ evidences: z.array(evidenceSchema), consistency: z.object({ issues: z.array(z.string()).optional() }).optional() }).optional(),
   eligible_amount_eur: z.number().nonnegative().optional(), deductible_eur: z.number().nonnegative().optional(),
   processing_ms: z.number().nonnegative().optional(),
   fraud_signals: z.array(z.object({ label: z.string(), evidence_ids: z.array(z.string()).default([]) })).optional(),

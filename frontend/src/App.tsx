@@ -3,7 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { ArrowRight, ChevronRight, ClipboardList, Files, FilePlus2, FolderClock, LayoutGrid, LogOut, Menu, PanelLeftClose, Search, ShieldCheck, X } from 'lucide-react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from './components/ui/button'
-import { configurationError, store, supabase } from './store'
+import { configurationError, directAccess, openDirectAccess, store, supabase } from './store'
 import { ClaimsPage } from './Claims'
 
 const Intake = lazy(() => import('./Intake'))
@@ -103,7 +103,7 @@ function Shell({ session }: { session: Session | null }) {
         <p className="nav-caption collapsed-text">Workspace</p>
         {navigation.map(({ label, to, icon: Icon }, index) => <NavLink key={to} end={to === '/claims'} to={to} title={label} onClick={() => setMobileOpen(false)} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}${index === 4 ? ' section-start' : ''}`}><Icon size={18} strokeWidth={1.8} /><span className="collapsed-text">{label}</span></NavLink>)}
       </nav>
-      <div className="sidebar-bottom"><span className="workspace-meta collapsed-text">AXA HackShield <span>2026</span></span><div className="profile"><span className="avatar" aria-hidden="true">{initials || 'VI'}</span><span className="collapsed-text profile-name"><strong>{displayName}</strong><small>{store.isDemo ? 'Browser-local session' : 'Investigator'}</small></span>{session && <button type="button" className="icon-button signout" title="Sign out" aria-label="Sign out" onClick={() => void signOut()}><LogOut size={16} /></button>}</div>{signOutError && <p className="notice error" role="alert">{signOutError}</p>}</div>
+      <div className="sidebar-bottom"><span className="workspace-meta collapsed-text">AXA HackShield <span>2026</span></span><div className="profile"><span className="avatar" aria-hidden="true">{initials || 'VI'}</span><span className="collapsed-text profile-name"><strong>{displayName}</strong><small>{store.isDemo ? 'Browser-local session' : 'Investigator'}</small></span>{session && !directAccess && <button type="button" className="icon-button signout" title="Sign out" aria-label="Sign out" onClick={() => void signOut()}><LogOut size={16} /></button>}</div>{signOutError && <p className="notice error" role="alert">{signOutError}</p>}</div>
     </aside>
     <div className="app-body">
       <header className="topbar"><div className="breadcrumbs"><button type="button" className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={20} /></button><span className="crumb-root">Workspace</span><ChevronRight className="crumb-root" size={14} /><strong>{title}</strong></div><form onSubmit={search} className="global-search" role="search"><Search size={16} /><input aria-label="Search claims by ID" placeholder="Search claims…" value={query} onChange={(event) => setQuery(event.target.value)} /></form><span className="top-account avatar" title={displayName} aria-label={displayName}>{initials || 'VI'}</span></header>
@@ -150,9 +150,24 @@ export default function App() {
     return () => { active = false; subscription.unsubscribe() }
   }, [navigate])
 
+  // With direct access the workspace always runs as its configured account, so there is no
+  // sign-in screen: any other or missing session is replaced by that account's session.
+  const needsDirectAccess = Boolean(directAccess && !loading && !authError &&
+    session?.user.email?.toLowerCase() !== directAccess.email)
+
+  useEffect(() => {
+    if (!needsDirectAccess) return
+    let active = true
+    void openDirectAccess().then((message) => {
+      if (active && message) setAuthError(`Direct access could not open the workspace: ${message}`)
+    })
+    return () => { active = false }
+  }, [needsDirectAccess])
+
   if (configurationError) return <main className="auth-screen"><div className="card auth-card"><Brand /><h1>Configuration required</h1><p className="notice error" role="alert">{configurationError}</p></div></main>
   if (loading) return <main className="auth-screen" role="status">Loading your workspace…</main>
   if (authError) return <main className="auth-screen"><div className="card auth-card"><h1>Session unavailable</h1><p role="alert" className="notice error">{authError}</p><Button onClick={() => window.location.reload()}>Retry</Button></div></main>
+  if (needsDirectAccess) return <main className="auth-screen" role="status">Opening the workspace…</main>
   if (supabase && location.pathname === '/reset-password') return <Login key="reset" recovery session={session} />
   if (supabase && !session) return <Login session={session} />
   if (location.pathname === '/login') return <Navigate to="/" replace />

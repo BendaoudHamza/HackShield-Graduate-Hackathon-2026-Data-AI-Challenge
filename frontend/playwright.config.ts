@@ -22,7 +22,6 @@ export default defineConfig({
     timeout: 90_000,
     reuseExistingServer: false,
     env: {
-      BROWSER: 'none',
       VITE_SUPABASE_URL: '',
       VITE_SUPABASE_PUBLISHABLE_KEY: '',
       VITE_SUPABASE_ANON_KEY: '',

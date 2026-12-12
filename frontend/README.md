@@ -8,9 +8,7 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-`npm.cmd run dev` opens the dashboard in your default browser. The default address is [http://127.0.0.1:5173](http://127.0.0.1:5173). With both Supabase values blank, demo claims and files are stored in this browser. For Supabase, copy [.env.example](.env.example) to `.env.local` with the project URL and publishable key, then sign in with your investigator account. The app shows the claims and saved evidence available to that account.
-
-Use the same address and browser profile each time to keep your Supabase session. In `frontend/.env.local`, set `VERICLAIM_DEV_PORT` if you already use a different port and `BROWSER=chrome` if your VeriClaim session is in Chrome. If the chosen port is busy, open the VeriClaim server already running there or stop it before starting a new one.
+Open [the local app](http://127.0.0.1:5173). With both Supabase values blank, demo claims and files are stored in this browser. For Supabase, copy [.env.example](.env.example) to `.env.local` with the project URL and publishable key, then sign in with your investigator account. The app shows the claims and saved evidence available to that account.
 
 `npm.cmd run dev` also starts the Python OCR worker when live Supabase and the local worker environment are configured. See [the one-time OCR setup](docs/local-evidence.md) for the Python dependencies, backend settings, and synthetic test files.
 

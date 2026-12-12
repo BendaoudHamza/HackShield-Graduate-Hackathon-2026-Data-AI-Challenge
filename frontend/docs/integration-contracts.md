@@ -77,12 +77,6 @@ The frontend reads an authorized `investigations` row. A later worker can use th
 - `result` starts as `null`. A completed result can include the coverage decision, route, fraud risk, nullable `fraud_score`, explanations, evidence citations, eligible amount, deductible, and processing time. Optional arrays carry document fields, damage findings, comparisons, fraud signals, policy clauses, and evidence. Use normalized `[x, y, width, height]` for a damage box referenced by `attachment_id`. The frontend schema defines each field.
 - Use the stored `attachment_id` for evidence attached to a file. Send validated `evidence_id` values so citations and related findings can link back to their supporting evidence. Keep result artifacts in authorized storage and use stable references.
 
-## NOVA vehicle-analysis experiments
-
-The `nova` merge adds standalone vision experiments. [Batch inference](../../notebooks/03_batch_inference.py) exports visual evidence as JSON. [Spatial fusion](../../notebooks/08_model_fusion.py) associates detected damage with vehicle components on the [sample photos](../../data/vision/samples/) and writes `outputs/vision/fusion/fusion_evidence.json`. [Validation](../../notebooks/09_validate_fusion.py) reads that file and writes `fusion_evidence_v2.json` with provisional associations and review flags. Dataset preparation and fine-tuning scripts are separate experiments.
-
-For a local VeriClaim integration test, match each detection to the uploaded vehicle file's `attachment_id` and convert its box to normalized `[x, y, width, height]` before supplying it through [the local damage JSON import](local-evidence.md#local-zip-test). NOVA's experiment JSON has its own format. The live Supabase worker on this branch still routes vehicle photos to `vision_pending`. The experiment report does not publish an investigation result to the dashboard.
-
 ## SQL verification
 
 The offline PostgreSQL test loads both migrations and the seed against small Auth and Storage metadata shims. It exercises two-user RLS, private object lookup, attachment checks, the contract catalog, idempotent submission, missing evidence, and backend-owned investigation records. The HTTP upload and signing services, real Auth sessions, and Realtime delivery need a separate run against a configured Supabase project.

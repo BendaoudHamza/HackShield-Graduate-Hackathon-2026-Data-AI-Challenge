@@ -3,43 +3,15 @@
 import hashlib
 import unittest
 from pathlib import Path
-from unittest.mock import Mock, call, patch
+from unittest.mock import patch
 
 from backend.claim_reader import ClaimCase, EvidenceFile
 from backend.document_fields import extract_document_fields
 from backend.evidence import extract_case_evidence, official_evidence_store
-from backend.estimate import PaddleReader, SourceLine, _join_paddle_fragments
+from backend.estimate import SourceLine, _join_paddle_fragments
 
 
 class EvidenceTest(unittest.TestCase):
-    def test_paddle_uses_standard_cpu_if_accelerated_initialization_fails(self):
-        standard = Mock()
-        with (
-            patch("backend.estimate.version", return_value="test"),
-            patch.object(PaddleReader, "_build_pipeline", side_effect=[RuntimeError(), standard]) as build,
-            self.assertLogs("backend.estimate", level="WARNING"),
-        ):
-            reader = PaddleReader()
-        self.assertIs(reader.pipeline, standard)
-        self.assertEqual(build.call_args_list, [call(enable_mkldnn=True), call(enable_mkldnn=False)])
-
-    def test_paddle_retries_failed_accelerated_inference_with_the_same_image(self):
-        accelerated, standard = Mock(), Mock()
-        accelerated.predict.side_effect = RuntimeError("Unsupported operation")
-        image, result = object(), object()
-        standard.predict.return_value = result
-        with (
-            patch("backend.estimate.version", return_value="test"),
-            patch.object(PaddleReader, "_build_pipeline", side_effect=[accelerated, standard]) as build,
-            self.assertLogs("backend.estimate", level="WARNING"),
-        ):
-            reader = PaddleReader()
-            self.assertIs(reader._predict(image), result)
-            self.assertIs(reader._predict(image), result)
-        self.assertEqual(build.call_args_list, [call(enable_mkldnn=True), call(enable_mkldnn=False)])
-        accelerated.predict.assert_called_once_with(image)
-        self.assertEqual(standard.predict.call_args_list, [call(image), call(image)])
-
     def test_pdf_retries_at_full_resolution_then_reuses_verified_text_by_checksum(self):
         payload = b"synthetic scan"
         first = self.attachment("cf4dc329-22c2-40bb-b16f-d4a8e17a59df", "accident_declaration",

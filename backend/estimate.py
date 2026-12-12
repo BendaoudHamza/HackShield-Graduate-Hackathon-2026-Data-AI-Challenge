@@ -1,7 +1,6 @@
 """Extract a repair estimate's fields while preserving their source locations."""
 
 import json
-import logging
 import os
 import re
 import shutil
@@ -25,7 +24,6 @@ RECOGNITION_MODEL = "latin_PP-OCRv5_mobile_rec"
 MODEL = f"{DETECTION_MODEL} + {RECOGNITION_MODEL}"
 MONEY = re.compile(r"(?<![\d.,])(\d{1,3}(?:[ .,]\d{3})+(?:[,.]\d{2})?|\d+(?:[,.]\d{2})?)(?![\d.,])")
 CURRENCY = re.compile(r"€|\bEUR(?:OS?)?\b|\bMAD\b|\bDH\b|\bUSD\b|\bCAD\b", re.IGNORECASE)
-logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -48,38 +46,15 @@ class PaddleReader:
     def __init__(self):
         if paddle_models_cached():
             os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
-        self._accelerated = True
-        try:
-            self.pipeline = self._build_pipeline(enable_mkldnn=True)
-        except (OSError, RuntimeError, ValueError) as error:
-            self._use_standard_cpu(error)
-        self.version = f"{MODEL} (PaddleOCR {version('paddleocr')})"
-
-    @staticmethod
-    def _build_pipeline(*, enable_mkldnn: bool):
         from paddleocr import PaddleOCR
 
-        return PaddleOCR(
+        self.pipeline = PaddleOCR(
             device="cpu", text_detection_model_name=DETECTION_MODEL,
             text_recognition_model_name=RECOGNITION_MODEL,
             use_doc_orientation_classify=False, use_doc_unwarping=False,
-            use_textline_orientation=False, enable_mkldnn=enable_mkldnn,
-            cpu_threads=min(4, os.cpu_count() or 1),
+            use_textline_orientation=False, enable_mkldnn=False,
         )
-
-    def _use_standard_cpu(self, error: Exception) -> None:
-        logger.warning("PaddleOCR CPU acceleration failed (%s). Using standard CPU inference.", type(error).__name__)
-        self._accelerated = False
-        self.pipeline = self._build_pipeline(enable_mkldnn=False)
-
-    def _predict(self, image):
-        try:
-            return self.pipeline.predict(image)
-        except (OSError, RuntimeError, ValueError) as error:
-            if not self._accelerated:
-                raise
-            self._use_standard_cpu(error)
-            return self.pipeline.predict(image)
+        self.version = f"{MODEL} (PaddleOCR {version('paddleocr')})"
 
     def lines(self, image, *, page: int | None = None) -> list[SourceLine]:
         import numpy as np
@@ -90,7 +65,7 @@ class PaddleReader:
         # Paddle's NumPy input uses BGR. A contiguous array avoids a negative channel stride.
         bgr = np.ascontiguousarray(np.asarray(image.convert("RGB"))[:, :, ::-1])
         lines = []
-        for result in self._predict(bgr):
+        for result in self.pipeline.predict(bgr):
             payload = result.json["res"]
             for index, (text, score, bounds) in enumerate(zip(
                 payload["rec_texts"], payload["rec_scores"], payload["rec_boxes"], strict=True,

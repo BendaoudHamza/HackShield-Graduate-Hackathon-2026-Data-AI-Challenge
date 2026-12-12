@@ -264,11 +264,97 @@ try {
     console.log(JSON.stringify(verified.rows, null, 2));
   }
 
+  // Decisions. Reproduce the shared project's failure first: a security invoker
+  // complete_evidence_job cannot lock the job row for service_role.
+  await db.exec('reset role; alter function public.complete_evidence_job(uuid, uuid, jsonb) security invoker;');
+  await db.exec('reset role; set role service_role;');
+  const [reserveJob] = (await db.query('select * from public.take_evidence_job($1)', [reserve])).rows;
+  const observed = (id, field, value, pointer) => ({
+    evidence_id: id, kind: 'observation', field, value, source_type: 'claim', source_ref: 'CLM-SQL-001',
+    attachment_id: null, location: { json_pointer: pointer }, original_text: null, summary: field,
+    method: 'parsed_claim', model_version: null, confidence: null,
+  });
+  const decisionRun = {
+    schema_version: '1.0', run_id: reserveJob.run_id, claim_uuid: reserve, claim_id: 'CLM-SQL-001',
+    created_at: '2026-12-12T09:00:00Z', issues: [], evidence_links: [], document_routes: [],
+    evidence: [
+      observed('ev-claim-declared-amount', 'declared_amount', { amount: 1850, currency: 'EUR' }, '/estimated_amount_eur'),
+      observed('ev-claim-incident-date', 'incident_date', '2026-11-17', '/incident/date'),
+    ],
+  };
+  await denied(() => db.query('select public.complete_evidence_job($1,$2,$3::jsonb)',
+    [reserve, reserveJob.lease_token, JSON.stringify(decisionRun)]), '42501');
+  await db.query('select public.fail_evidence_job($1,$2)', [reserve, reserveJob.lease_token]);
+  await db.exec('reset role;');
+  await db.query(`update public.evidence_jobs set status='failed', attempts=3 where claim_id=$1`, [reserve]);
+  await db.exec(await readFile(new URL('../migrations/202612120001_vericlaim_claim_decisions.sql', import.meta.url), 'utf8'));
+  assert.deepEqual((await db.query('select status, attempts from public.evidence_jobs where claim_id=$1', [reserve])).rows[0],
+    { status: 'queued', attempts: 0 });
+
+  await db.exec('set role service_role;');
+  const [decisionJob] = (await db.query('select * from public.take_evidence_job($1)', [reserve])).rows;
+  const finding = {
+    evidence_id: 'ev-check-repair-amount', kind: 'finding', field: 'repair_amount',
+    value: { declared: { amount: 1850, currency: 'EUR' }, observed: null, status: 'ambiguous' },
+    source_type: 'check', source_ref: 'nova-rule-engine-v1', attachment_id: null, location: {},
+    original_text: null, summary: 'Repair amount agreement: ambiguous', method: 'deterministic_rule',
+    model_version: null, confidence: null,
+  };
+  const recommendation = {
+    coverage_decision: 'undetermined', route: 'human_review', fraud_risk: 'unknown', fraud_score: null,
+    citations: ['ev-claim-declared-amount'], explanations: ['Incomplete evidence requires review under C-03.'],
+  };
+  const decision = {
+    findings: [finding],
+    evidence_links: [{ finding_evidence_id: finding.evidence_id, supporting_evidence_id: 'ev-claim-declared-amount' }],
+    investigation: { status: 'requires_review', steps: [{ id: 'coverage', status: 'completed' }], result: recommendation },
+  };
+  const withResult = (result) => ({ ...decision, investigation: { ...decision.investigation, result } });
+  const completeWithDecision = (body) => db.query(
+    'select public.complete_evidence_job_with_decision($1,$2,$3::jsonb,$4::jsonb) as run_id',
+    [reserve, decisionJob.lease_token, JSON.stringify(decisionRun), JSON.stringify(body)],
+  );
+  // An invalid decision rolls back the extraction too, and the lease stays usable.
+  await denied(() => completeWithDecision(withResult({ ...recommendation, route: 'auto' })), '23514');
+  await denied(() => completeWithDecision({ ...decision, evidence_links: [] }), '23514');
+  await denied(() => completeWithDecision(withResult({ ...recommendation, citations: ['ev-unknown'] })), '23503');
+  await denied(() => completeWithDecision({ ...decision, findings: [{ ...finding, kind: 'observation' }] }), '23514');
+  assert.equal(await count(`select count(*) from public.evidence_jobs where claim_id=$1 and status='processing'`, [reserve]), 1);
+  assert.equal(await count('select count(*) from public.investigation_runs where claim_id=$1', [reserve]), 0);
+
+  assert.equal((await completeWithDecision(decision)).rows[0].run_id, decisionJob.run_id);
+  assert.equal((await completeWithDecision(decision)).rows[0].run_id, decisionJob.run_id);
+  assert.equal(await count(`select count(*) from public.evidence where run_id=$1 and kind='finding'`, [decisionJob.run_id]), 1);
+  assert.equal(await count(`select count(*) from public.evidence where run_id=$1 and kind='observation'`, [decisionJob.run_id]), 2);
+  assert.equal(await count('select count(*) from public.evidence_links where run_id=$1', [decisionJob.run_id]), 1);
+  // A later decision on the same run replaces the derived findings.
+  const revised = {
+    ...decision,
+    findings: [{ ...finding, evidence_id: 'ev-check-policy-period', field: 'policy_period' }],
+    evidence_links: [{ finding_evidence_id: 'ev-check-policy-period', supporting_evidence_id: 'ev-claim-incident-date' }],
+  };
+  await db.query('select public.record_claim_decision($1,$2,$3::jsonb)', [reserve, decisionJob.run_id, JSON.stringify(revised)]);
+  assert.deepEqual((await db.query(`select evidence_id from public.evidence where run_id=$1 and kind='finding'`,
+    [decisionJob.run_id])).rows, [{ evidence_id: 'ev-check-policy-period' }]);
+  await denied(() => db.query('select public.record_claim_decision($1,$2,$3::jsonb)',
+    [claim, decisionJob.run_id, JSON.stringify(decision)]), '23514');
+
+  await asUser(other);
+  const storedDecision = (await db.query('select status, steps, result from public.investigations where claim_id=$1', [reserve])).rows[0];
+  assert.equal(storedDecision.status, 'requires_review');
+  assert.deepEqual(storedDecision.result, recommendation);
+  assert.equal(await count(`select count(*) from public.evidence where kind='finding'`), 1);
+  assert.equal(await count('select count(*) from public.evidence_links'), 1);
+  await denied(() => db.query('select public.record_claim_decision($1,$2,$3::jsonb)',
+    [reserve, decisionJob.run_id, JSON.stringify(decision)]), '42501');
+  await asUser(owner);
+  assert.equal(await count('select count(*) from public.investigations where claim_id=$1', [reserve]), 0);
+
   await db.exec('reset role; set role anon;');
   await denied(() => db.query('select * from public.claims'), '42501');
   await denied(() => db.query('select * from public.policy_contracts'), '42501');
   await denied(() => db.query('select * from public.submit_claim($1)', [claim]), '42501');
-  console.log('PASS: PostgreSQL migrations, catalog contract, two-owner isolation, document metadata and object checks, idempotent submission, atomic extraction publication, idempotent retries, run history and links, Submit-triggered worker queue, and investigation permissions.');
+  console.log('PASS: PostgreSQL migrations, catalog contract, two-owner isolation, document metadata and object checks, idempotent submission, atomic extraction publication, idempotent retries, run history and links, Submit-triggered worker queue, investigation permissions, and atomic claim decisions.');
 } catch (error) {
   console.error('FAIL:', error.code ?? '', error.message, error.detail ?? '', error.where ?? '');
   process.exitCode = 1;

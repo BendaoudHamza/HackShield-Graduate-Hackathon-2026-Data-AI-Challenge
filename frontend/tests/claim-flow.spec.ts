@@ -316,7 +316,8 @@ test('organizer example citations open the evidence explorer and select their so
   await page.goto('/')
   await page.getByRole('link', { name: 'CLM-SYN-003', exact: true }).click()
   await expect(page.getByText('Organizer example', { exact: true })).toBeVisible()
-  await page.locator('.findings-panel').getByRole('button', { name: 'ev-estimate-amount', exact: true }).first().click()
+  // Citations read as the evidence they point to (ev-estimate-amount), not as its raw id.
+  await page.locator('.findings-panel').getByRole('button', { name: 'Repair estimate totals 1850 EUR', exact: true }).first().click()
   await expect(page.locator('#evidence-detail')).toContainText('Repair estimate totals 1850 EUR')
   await expect(page.getByRole('region', { name: 'Preview of repair-estimate.txt' })).toContainText('1850 EUR')
   await page.getByRole('button', { name: 'Progress', exact: true }).click()

@@ -277,11 +277,43 @@ class SupabaseWorker(_ProjectClient):
     def complete_evidence_job(self, lease_token: str, run: dict) -> dict:
         result = self._rpc("complete the evidence job", "complete_evidence_job",
                            {"p_claim_id": run["claim_uuid"], "p_lease_token": lease_token, "p_run": run})
+        return self._read_back_job(result, run)
+
+    def complete_evidence_job_with_decision(self, lease_token: str, run: dict, decision: dict) -> dict:
+        """Commit the observations, the decision findings and the investigation in one transaction."""
+        result = self._rpc("complete the evidence job with its decision", "complete_evidence_job_with_decision",
+                           {"p_claim_id": run["claim_uuid"], "p_lease_token": lease_token,
+                            "p_run": run, "p_decision": decision})
+        return self._read_back_job(result, run) | {"decision": self._read_back_decision(run, decision)}
+
+    def record_claim_decision(self, run: dict, decision: dict) -> dict:
+        """Store a decision for a run whose observations are already committed."""
+        result = self._rpc("save the claim decision", "record_claim_decision",
+                           {"p_claim_id": run["claim_uuid"], "p_run_id": run["run_id"], "p_decision": decision})
+        if result != run["run_id"]:
+            raise SupabaseError("Supabase did not confirm the claim decision.")
+        return self._read_back_decision(run, decision)
+
+    def _read_back_job(self, result: Any, run: dict) -> dict:
         stored = self._read_back_evidence(result, run)
         jobs = self.select("evidence_jobs", "status,run_id,document_routes", claim_id=f"eq.{run['claim_uuid']}")
         if jobs != [{"status": "completed", "run_id": run["run_id"], "document_routes": run["document_routes"]}]:
             raise SupabaseError("The completed job and its document routes could not be verified.")
         return stored | {"document_routes": jobs[0]["document_routes"]}
+
+    def _read_back_decision(self, run: dict, decision: dict) -> dict:
+        expected = decision["investigation"]
+        rows = self.select("investigations", "status,result", claim_id=f"eq.{run['claim_uuid']}")
+        stored = rows[0]["result"] if len(rows) == 1 else None
+        keys = ("coverage_decision", "route", "fraud_risk", "citations")
+        if (len(rows) != 1 or rows[0]["status"] != expected["status"]
+                or (stored is None) != (expected["result"] is None)
+                or (stored is not None and any(stored.get(key) != expected["result"][key] for key in keys))):
+            raise SupabaseError("The stored investigation does not match the claim decision.")
+        findings = self.select("evidence", "evidence_id", run_id=f"eq.{run['run_id']}", kind="eq.finding")
+        if {row["evidence_id"] for row in findings} != {item["evidence_id"] for item in decision["findings"]}:
+            raise SupabaseError("The stored findings do not match the claim decision.")
+        return rows[0]
 
     def fail_evidence_job(self, claim_id: str, lease_token: str) -> None:
         self._rpc("release the failed extraction lease", "fail_evidence_job",
@@ -299,7 +331,8 @@ class SupabaseWorker(_ProjectClient):
         if run_rows != [{"run_id": run["run_id"], "claim_id": run["claim_uuid"], "issues": run["issues"]}]:
             raise SupabaseError("The stored evidence run could not be verified.")
         fields = tuple(run["evidence"][0])
-        stored = self.select("evidence", ",".join(fields), run_id=f"eq.{run['run_id']}")
+        # Decision findings can share the run, so compare the extraction's observations only.
+        stored = self.select("evidence", ",".join(fields), run_id=f"eq.{run['run_id']}", kind="eq.observation")
         records = {row["evidence_id"]: row for row in stored}
         if len(stored) != len(run["evidence"]) or any(
             records.get(item["evidence_id"]) != item for item in run["evidence"]
