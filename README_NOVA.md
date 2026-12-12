@@ -54,6 +54,13 @@ make dev
 
 To process new documents locally, set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in the ignored root `.env`. Vite starts the evidence worker when its key is configured. On a remote deployment, serve `frontend/dist` as the frontend and run `make worker` on the backend with those variables set in its environment.
 
+
+# To sign in to the workspace, use the following test credentials:
+
+**Email:** abdelilahbelabed8@gmail.com
+
+**Password:** 00000000
+
 ### Optional vehicle analysis
 
 Run `make setup-vision` to install the YOLO and image-authenticity packages before preparing the checkpoints below.
