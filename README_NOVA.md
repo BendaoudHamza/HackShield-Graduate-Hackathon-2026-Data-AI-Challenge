@@ -39,21 +39,24 @@ Claim form + documents + vehicle photographs
 
 ## Installation
 
-Tested on macOS with Apple Silicon.
-Python 3.12, Node.js and npm are required.
+Install GNU Make, Python 3.12, and Node.js 22.12 or newer. From the repository root on Windows, macOS, or Linux:
 
-```bash
-python3.12 -m venv .venv
-
-.venv/bin/python -m pip install \
-  -r backend/requirements.txt \
-  -r backend/requirements-ocr.txt \
-  -r backend/requirements-vision.txt
-
-cd frontend
-npm ci
-cd ..
+```sh
+make build
+make dev
 ```
+
+`make build` installs the locked npm dependencies, creates the Python environment, installs the document and OCR dependencies, and writes the frontend build to `frontend/dist`. Use `make setup` to install dependencies without building. Use `make test` to run the Python and TypeScript tests.
+
+### Shared Supabase workspace
+
+`make dev` uses the shared Supabase URL and publishable key in `frontend/.env`. Sign in with an investigator account to access that account's claims and saved evidence. Set the two Vite variables in `frontend/.env.local` to use a different project.
+
+To process new documents locally, set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in the ignored root `.env`. Vite starts the evidence worker when its key is configured. On a remote deployment, serve `frontend/dist` as the frontend and run `make worker` on the backend with those variables set in its environment.
+
+### Optional vehicle analysis
+
+Run `make setup-vision` to install the YOLO and image-authenticity packages before preparing the checkpoints below.
 
 ### Pretrained model preparation
 
@@ -83,10 +86,8 @@ additional pretrained models on their first execution.
 No Supabase credentials or authentication are required
 in local demo mode.
 
-```bash
-cd frontend
-
-npm run dev -- --mode demo --port 5175 --strictPort
+```sh
+make demo
 ```
 
 Open http://127.0.0.1:5175 in your browser.

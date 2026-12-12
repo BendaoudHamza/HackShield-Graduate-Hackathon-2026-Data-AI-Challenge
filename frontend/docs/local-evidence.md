@@ -4,7 +4,7 @@
 
 Apply the evidence migrations to the same project used by the frontend. An existing VeriClaim project with the intake schema and the sample catalog starts at migration `202612110002_vericlaim_evidence.sql`, then runs `202612110003_vericlaim_publish_evidence.sql` and `202612110004_vericlaim_evidence_jobs.sql`. The SQL Editor opens one query at a time. If you use the Supabase CLI, apply migrations from the linked checkout and check the recorded migration history first.
 
-Copy `frontend/.env.example` to `frontend/.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Use the same project and an investigator account to see the evidence that belongs to that account. Those settings are enough to reopen saved evidence, including cases already processed by a worker on another machine.
+The shared NOVA project is configured in `frontend/.env`. To use a different project, copy `frontend/.env.example` to `frontend/.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Sign in with an investigator account to reopen that account's saved evidence, including cases processed by a worker on another machine.
 
 To process new claims from this checkout, set `SUPABASE_URL` and the server-only `SUPABASE_SECRET_KEY` in the ignored repository-root `.env`. Set up Python 3.12 once from the repository root. PaddleOCR downloads its pretrained models the first time it reads a document.
 
