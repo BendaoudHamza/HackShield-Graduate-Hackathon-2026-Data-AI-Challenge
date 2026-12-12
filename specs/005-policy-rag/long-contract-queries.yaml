@@ -1,0 +1,31 @@
+# Long-contract demo of the policy RAG (spec 005, T019): 5 hand-written questions, in French (the contract's
+# language) and in English (the language of the pipeline's questions).
+#
+# Contract: AXA "Mon Auto" conditions générales, référence 972115 K, septembre 2026, 104 pages, downloaded from
+# https://media.axa.fr/content/dam/axa-fr/image/particuliers/auto/documents-informations/auto/pdf-mon-auto-cg.pdf
+# and kept in data/raw/long-contract/ (ignored by git, never committed).
+#
+# `relevant`: the numbered sections whose text answers the question (a sub-section counts for its section), chosen
+# by reading the contract before any search ran. Chapter 1 counts for Q5 because its worked examples state the
+# delays ("dans les 5 jours ouvrés", "2 jours ouvrés pour déclarer le vol").
+queries:
+  - id: Q1
+    fr: "Le bris du pare-brise est-il couvert ?"
+    en: "Is a broken windscreen covered?"
+    relevant: ["6.1"]
+  - id: Q2
+    fr: "Ma voiture a été volée : la garantie vol me couvre-t-elle ?"
+    en: "My car was stolen: does the theft cover pay?"
+    relevant: ["6.2"]
+  - id: Q3
+    fr: "Quelle part de l'indemnité reste à ma charge au titre de la franchise ?"
+    en: "How much of the payment do I pay myself as the deductible?"
+    relevant: ["8"]
+  - id: Q4
+    fr: "Quels dommages ne sont jamais garantis par le contrat ?"
+    en: "Which losses are never covered by the contract?"
+    relevant: ["7"]
+  - id: Q5
+    fr: "Dans quel délai dois-je déclarer un sinistre ?"
+    en: "How many days do I have to report a claim?"
+    relevant: ["9", "1"]

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-77229
+Vehicule: modele fictif VC-01 - Immatriculation: WN-545-TL
+Zone: latéral gauche
+Montant total TTC: 3200 EUR
+Date du devis: 2026-09-29

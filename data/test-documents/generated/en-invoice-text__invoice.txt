@@ -1,0 +1,18 @@
+GARAGE SAINT-MICHEL
+==============================================================
+INVOICE                                     No. INV-44702
+Date: 22 Nov 2026
+Vehicle: Volkswagen Golf          Reg.: FT-123-GT
+Damaged area: rear right
+--------------------------------------------------------------
+  Description                                   Amount
+  Rear bumper                                   379.98 EUR
+  Right tail light                              133.25 EUR
+  Right rear door                               143.36 EUR
+  Labour (3.5 h)                                280.00 EUR
+--------------------------------------------------------------
+  Subtotal                                      936.59 EUR
+  VAT 20%                                       187.32 EUR
+  TOTAL DUE                                   1,123.91 EUR
+==============================================================
+Payment within 30 days. Thank you for your business.

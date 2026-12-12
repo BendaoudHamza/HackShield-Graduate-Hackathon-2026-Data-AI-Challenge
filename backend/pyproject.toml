@@ -1,0 +1,72 @@
+[project]
+name = "vericlaim"
+version = "0.1.0"
+description = "VeriClaim backend, step 1: claim intake + validation into Postgres"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy>=2.0.36",
+    "psycopg[binary]>=3.2",
+    "python-multipart>=0.0.12",
+    "pillow>=11",
+    "pypdf>=5",
+    "mutagen>=1.47",
+    "ultralytics>=8.4.233",
+    "huggingface-hub>=2.7.0",
+    "imagehash>=4.3.2",
+    "httpx>=0.27",
+    "pypdfium2>=4.30",
+    "pyyaml>=6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "httpx>=0.27",
+    "fpdf2>=2.8",
+    "ruff>=0.17.7",
+    "jsonschema>=4.26.0",
+]
+
+[project.scripts]
+vericlaim-load = "vericlaim.load_data:main"
+vericlaim-analyse = "vericlaim.analyse:main"
+vericlaim-extract = "vericlaim.documents:main"
+vericlaim-eval-documents = "vericlaim.doc_eval:main"
+
+[project.optional-dependencies]
+rerank = [
+    "transformers>=4.50",
+]
+tracing = [
+    "langfuse>=3",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vericlaim"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["model: uses the real document model in Ollama (skipped when it is not running)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, import order, bugbear, pyupgrade, simplify, and McCabe complexity
+select = ["E", "F", "I", "B", "UP", "SIM", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.isort]
+known-first-party = ["vericlaim", "conftest"]

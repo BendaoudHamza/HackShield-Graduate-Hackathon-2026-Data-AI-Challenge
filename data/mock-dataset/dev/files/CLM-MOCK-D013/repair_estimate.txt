@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-41233
+Vehicule: modele fictif VC-01 - Immatriculation: YC-700-AH
+Zone: latéral gauche
+Montant total TTC: 3200 EUR
+Date du devis: 2026-09-24

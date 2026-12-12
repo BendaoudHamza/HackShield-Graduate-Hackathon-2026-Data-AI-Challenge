@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-90596
+Vehicule: modele fictif VC-01 - Immatriculation: ZH-205-BG
+Zone: latéral gauche
+Montant total TTC: 750 EUR
+Date du devis: 2026-09-01

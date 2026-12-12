@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-62954
+Vehicule: modele fictif VC-01 - Immatriculation: DA-417-VA
+Zone: latéral gauche
+Montant total TTC: 1350 EUR
+Date du devis: 2026-11-05

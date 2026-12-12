@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-11863
+Vehicule: modele fictif VC-01 - Immatriculation: FY-113-YJ
+Zone: latéral gauche
+Montant total TTC: 12400 EUR
+Date du devis: 2026-08-20

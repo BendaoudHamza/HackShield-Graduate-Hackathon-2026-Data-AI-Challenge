@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-24669
+Vehicule: modele fictif VC-01 - Immatriculation: HM-662-DM
+Zone: arrière gauche
+Montant total TTC: 4512.64 EUR
+Date du devis: 2026-08-11

@@ -1,0 +1,278 @@
+{
+  "about": "Manual test cases for the customer portal (http://localhost:3100) and the step 2 image agent. All policy numbers, places and stories are fictional. Photos are not included: each case says what kind of photo to use.",
+  "how_to_run": [
+    "1. Open http://localhost:3100 and fill each screen with the case's 'form' values.",
+    "2. Add the photos described in 'photos' and the files in 'documents'. Photos need at least 640 px on their short side, or the portal marks them low quality and the image agent skips them.",
+    "3. Send the claim and write down the reference shown on the last screen (CLM-WEB-...).",
+    "4. Run: cd backend && uv run vericlaim-analyse --claim CLM-WEB-...",
+    "5. Open http://localhost:8000/claims/CLM-WEB-.../evidences and compare with 'expected'."
+  ],
+  "today": "2026-12-10",
+  "policies": {
+    "POL-SYN-AUTO-001": "2026-01-01 to 2026-12-31, covers collision_damage, theft, glass, deductible 300 EUR",
+    "POL-SYN-AUTO-002": "2026-01-01 to 2026-12-31, covers collision_damage, theft, glass, deductible 500 EUR",
+    "POL-SYN-AUTO-003": "2026-06-01 to 2026-12-31, covers collision_damage only, deductible 750 EUR",
+    "POL-SYN-AUTO-004": "2026-01-01 to 2026-12-31, covers third_party_liability only, deductible 0 EUR"
+  },
+  "cases": [
+    {
+      "id": "TC-01",
+      "goal": "Real damage is found",
+      "form": {
+        "policy_number": "POL-SYN-AUTO-001",
+        "accident_date": "2026-12-01",
+        "place": "Shopping centre car park, zone B",
+        "event": "Collision",
+        "description": "Around 6 pm I was reversing out of a parking space and hit a concrete post at low speed with the left side of the car. The front left door is dented and scratched. No other vehicle was involved and nobody was hurt. The car still drives normally.",
+        "amount_eur": "1850"
+      },
+      "photos": {
+        "damage_closeup": "Close-up of a real dent or scratch on a car door, filling most of the frame",
+        "whole_car": "The same car, whole side visible",
+        "number_plate": "Optional (never analysed)"
+      },
+      "documents": { "repair_estimate": "data/sample-claim/repair-estimate.txt" },
+      "expected": {
+        "portal": "Policy found. Active on 1 Dec 2026. Collision damage is covered.",
+        "step_1": { "status": "received", "missing_documents": [] },
+        "image_agent": "damage_closeup: at least one record like ev-image-damage-closeup-dent-1 with level 'damage' (score >= 0.5). whole_car: damage, possible or clear (small damage seen from far away can be missed)."
+      }
+    },
+    {
+      "id": "TC-02",
+      "goal": "A clean car does not 'show damage' (false-alarm check)",
+      "form": {
+        "policy_number": "POL-SYN-AUTO-001",
+        "accident_date": "2026-12-02",
+        "place": "Avenue des Palmiers, near the bakery",
+        "event": "Collision",
+        "description": "While I was stopped at a red light, the car behind me hit my rear bumper at low speed. The rear bumper is pushed in on the right. We filled in a constat together.",
+        "amount_eur": "1200"
+      },
+      "photos": {
+        "damage_closeup": "Close-up of the rear bumper of an UNDAMAGED car",
+        "whole_car": "An undamaged car, whole rear visible"
+      },
+      "documents": { "repair_estimate": "data/sample-claim/repair-estimate.txt" },
+      "expected": {
+        "step_1": { "status": "received", "missing_documents": [] },
+        "image_agent": "ev-image-damage-closeup-clear and ev-image-whole-car-clear, confidence 0.5. A box with level 'damage' here is a false alarm: note the photo."
+      }
+    },
+    {
+      "id": "TC-03",
+      "goal": "Things that look like damage but are not (dirt, reflections, stickers, rain, shadows)",
+      "form": {
+        "policy_number": "POL-SYN-AUTO-002",
+        "accident_date": "2026-12-03",
+        "place": "Residential street, parked overnight",
+        "event": "Collision",
+        "description": "When I came back to my parked car in the morning, the front right door had a long scratch. I did not see who did it and no note was left.",
+        "amount_eur": "900"
+      },
+      "photos": {
+        "damage_closeup": "An undamaged car door with mud, a sticker, a strong reflection or rain drops on it",
+        "whole_car": "The same car, whole side visible"
+      },
+      "documents": { "repair_estimate": "data/sample-claim/repair-estimate.txt" },
+      "expected": {
+        "step_1": { "status": "received", "missing_documents": [] },
+        "image_agent": "clear, or at most level 'possible' (0.25 to 0.5). Level 'damage' is a false alarm: note what fooled the model (mud, reflection...)."
+      }
+    },
+    {
+      "id": "TC-04",
+      "goal": "A photo re-sent from an earlier claim is caught",
+      "form": {
+        "policy_number": "POL-SYN-AUTO-002",
+        "accident_date": "2026-12-05",
+        "place": "Underground car park, level -2",
+        "event": "Collision",
+        "description": "I scraped the left side of the car against a pillar while turning in the car park. The front left door is dented.",
+        "amount_eur": "2100"
+      },
+      "photos": {
+        "damage_closeup": "EXACTLY the close-up you used in TC-01 (also try it after sending it to yourself through a messaging app, which resizes and recompresses it)",
+        "whole_car": "Any other photo"
+      },
+      "documents": { "repair_estimate": "data/sample-claim/repair-estimate.txt" },
+      "expected": {
+        "step_1": { "status": "received", "missing_documents": [] },
+        "image_agent": "ev-image-damage-closeup-reused naming the TC-01 claim (distance 0 to 5 bits). Run TC-01's analysis first: only analysed claims have stored photo hashes."
+      }
+    },
+    {
+      "id": "TC-05",
+      "goal": "The same photo twice in one claim is a note, not fraud",
+      "form": {
+        "policy_number": "POL-SYN-AUTO-001",
+        "accident_date": "2026-12-06",
+        "place": "Supermarket car park",
+        "event": "Collision",
+        "description": "A trolley rolled into the rear left wing of my parked car and left a dent.",
+        "amount_eur": "600"
+      },
+      "photos": {
+        "damage_closeup": "Any photo of a car",
+        "whole_car": "The SAME file as damage_closeup"
+      },
+      "documents": { "repair_estimate": "data/sample-claim/repair-estimate.txt" },
+      "expected": {
+        "step_1": { "status": "received", "missing_documents": [] },
+        "image_agent": "ev-image-whole-car-duplicate (same_as: the damage_closeup file). No 'reused' record."
+      }
+    },
+    {
+      "id": "TC-06",
+      "goal": "Glass damage is found",
+      "form": {
+        "policy_number": "POL-SYN-AUTO-001",
+        "accident_date": "2026-12-07",
+        "place": "Motorway A1, between exits 4 and 5",
+        "event": "Glass",
+        "description": "A stone thrown up by a truck hit the windscreen. There is now a crack across the passenger side of the windscreen.",
+        "amount_eur": "450"
+      },
+      "photos": {
+        "damage_closeup": "Close-up of a cracked or broken windscreen",
+        "whole_car": "The front of the same car"
+      },
+      "documents": {},
+      "expected": {
+        "portal": "Policy found. Glass damage is covered. The repair estimate is optional for glass.",
+        "step_1": { "status": "received", "missing_documents": [] },
+        "image_agent": "damage_closeup: a 'crack' or 'shattered_glass' record."
+      }
+    },
+    {
+      "id": "TC-07",
+      "goal": "A breakdown on a policy that does not cover it",
+      "form": {
+        "policy_number": "POL-SYN-AUTO-004",
+        "accident_date": "2026-11-28",
+        "place": "Ring road, northbound",
+        "event": "Breakdown",
+        "description": "The engine warning light came on, then the engine stopped. I did not hit anything. The car was towed to a garage.",
+        "amount_eur": "3100"
+      },
+      "photos": {
+        "damage_closeup": "Optional: the engine bay",
+        "whole_car": "Optional: the whole car, undamaged"
+      },
+      "documents": { "repair_estimate": "data/sample-claim/repair-estimate.txt" },
+      "expected": {
+        "portal": "Policy found. A breakdown without a collision is not covered by this policy (you can still send).",
+        "step_1": { "status": "received", "missing_documents": [] },
+        "image_agent": "clear records (no body damage). Coverage is decided later, with clause C-02."
+      }
+    },
+    {
+      "id": "TC-08",
+      "goal": "Accident before the policy started",
+      "form": {
+        "policy_number": "POL-SYN-AUTO-003",
+        "accident_date": "2026-05-10",
+        "place": "Village square",
+        "event": "Collision",
+        "description": "I hit a low wall while parking. The front bumper is cracked on the left.",
+        "amount_eur": "1400"
+      },
+      "photos": {
+        "damage_closeup": "Close-up of a damaged front bumper",
+        "whole_car": "The front of the same car"
+      },
+      "documents": { "repair_estimate": "data/sample-claim/repair-estimate.txt" },
+      "expected": {
+        "portal": "Policy found, but not active on 10 May 2026 (it starts 1 Jun 2026). You can still send.",
+        "step_1": { "status": "received", "missing_documents": [] },
+        "image_agent": "damage records as usual. The date problem is decided later by the arbiter (rule 2), not by intake."
+      }
+    },
+    {
+      "id": "TC-09",
+      "goal": "A dark photo is refused before sending",
+      "form": {
+        "policy_number": "POL-SYN-AUTO-001",
+        "accident_date": "2026-12-08",
+        "place": "Unlit country road",
+        "event": "Collision",
+        "description": "At night I swerved to avoid an animal and hit a road sign with the front right of the car.",
+        "amount_eur": "1700"
+      },
+      "photos": {
+        "damage_closeup": "A very dark or underexposed photo (taken at night without flash)",
+        "whole_car": "A normal daylight photo of a car"
+      },
+      "documents": { "repair_estimate": "data/sample-claim/repair-estimate.txt" },
+      "expected": {
+        "portal": "On the dark photo: 'Too dark to read. Please retake in better light.'",
+        "step_1": { "status": "received" },
+        "image_agent": "no record for damage_closeup (low-quality photos are skipped); whole_car is analysed normally."
+      }
+    },
+    {
+      "id": "TC-10",
+      "goal": "A small photo is refused before sending",
+      "form": {
+        "policy_number": "POL-SYN-AUTO-001",
+        "accident_date": "2026-12-08",
+        "place": "Petrol station, pump 3",
+        "event": "Collision",
+        "description": "I touched a pillar at the petrol station with the rear right of the car. The rear bumper is scratched.",
+        "amount_eur": "500"
+      },
+      "photos": {
+        "damage_closeup": "A photo smaller than 640 px on its short side (e.g. a thumbnail saved from the web)"
+      },
+      "documents": { "repair_estimate": "data/sample-claim/repair-estimate.txt" },
+      "expected": {
+        "portal": "On the photo: 'The photo is too small. Please retake it closer.'",
+        "step_1": { "status": "received", "missing_documents": ["damage_photo"] },
+        "image_agent": "no record (the only photo is low quality)."
+      }
+    },
+    {
+      "id": "TC-11",
+      "goal": "Unknown policy goes to a person",
+      "form": {
+        "policy_number": "POL-XYZ-999",
+        "accident_date": "2026-12-04",
+        "place": "Town centre",
+        "event": "Collision",
+        "description": "Another car hit my front left wing at a roundabout. We filled in a constat.",
+        "amount_eur": "2300"
+      },
+      "photos": {
+        "damage_closeup": "Close-up of a damaged front wing",
+        "whole_car": "The same car"
+      },
+      "documents": { "repair_estimate": "data/sample-claim/repair-estimate.txt" },
+      "expected": {
+        "portal": "Policy not found. You can still send your claim.",
+        "step_1": { "status": "human_review", "error_state": "invalid_input" },
+        "image_agent": "skipped by 'vericlaim-analyse' (it only takes 'received' claims); 'vericlaim-analyse --claim ...' still analyses it."
+      }
+    },
+    {
+      "id": "TC-12",
+      "goal": "Known v1 limit: the story and the photo name different parts of the car",
+      "form": {
+        "policy_number": "POL-SYN-AUTO-002",
+        "accident_date": "2026-12-09",
+        "place": "Hospital car park",
+        "event": "Collision",
+        "description": "While parking I hit a bollard with the rear bumper. Only the rear bumper is damaged.",
+        "amount_eur": "800"
+      },
+      "photos": {
+        "damage_closeup": "Close-up of a damaged FRONT bumper or door (not the rear)",
+        "whole_car": "The front of the same car"
+      },
+      "documents": { "repair_estimate": "data/sample-claim/repair-estimate.txt" },
+      "expected": {
+        "step_1": { "status": "received", "missing_documents": [] },
+        "image_agent": "damage records, but NO mismatch is detected: v1 does not know where the damage is. The car-parts model in v2 is what will catch this."
+      }
+    }
+  ]
+}

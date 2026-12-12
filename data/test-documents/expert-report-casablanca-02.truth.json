@@ -1,0 +1,17 @@
+{
+  "_source": "Values written in the PDF itself (hackathon file docs/rapport_expertise_auto_sinistre_test_02_maroc.pdf): page 1 (header, vehicle, declaration) and page 3, section 9 'Résumé attendu pour comparaison avec le modèle'.",
+  "document_type": "expert_report",
+  "document_date": "2026-12-08",
+  "incident_date": "2026-12-07",
+  "reference": "TEST-MA-0024",
+  "location": "Casablanca",
+  "vehicle_make_model": "Renault Mégane",
+  "vehicle_plate": "TEST-000-MA",
+  "damage_zone": "arrière droit",
+  "damaged_parts": ["bouclier arrière", "feu arrière droit", "aile arrière droite", "coffre"],
+  "line_items_count": 9,
+  "total_excl_tax": 11630.0,
+  "vat": 2326.0,
+  "total_incl_tax": 13956.0,
+  "currency": "MAD"
+}

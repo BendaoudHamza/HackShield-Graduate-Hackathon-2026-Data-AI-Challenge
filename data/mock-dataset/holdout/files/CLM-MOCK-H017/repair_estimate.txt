@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-69524
+Vehicule: modele fictif VC-01 - Immatriculation: ZV-669-NM
+Zone: latéral gauche
+Montant total TTC: 12400 EUR
+Date du devis: 2026-08-10

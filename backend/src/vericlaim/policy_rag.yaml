@@ -1,0 +1,65 @@
+# Policy RAG settings (spec 005). Read by vericlaim/policy_rag.py.
+
+# Clauses kept per question, and the lowest score a clause needs (the share of the question's word weight found in
+# the clause, 0 to 1). 0.30 was the placeholder of the task list; on the synthetic contract the right clause scores
+# 0.56 or more and the best wrong one 0.45 at most (C-04 for the amount question), so 0.50 sits between them
+# (specs/005-policy-rag/verify.md). A new contract version needs this checked again.
+top_k: 3
+threshold: 0.50
+
+# Which readers search the clauses (VERICLAIM_RAG_RETRIEVAL and VERICLAIM_RAG_RERANK change them for one run):
+#   retrieval: keywords   the keyword score above, no model
+#   retrieval: hybrid     keywords + bge-m3 dense search (Ollama), the two rankings merged by RRF
+#   rerank: true          bge-reranker-v2-m3 reads the best candidates again (extra `rerank`)
+# A clause is found when one reader reaches its own threshold; the reranker's order comes first, then RRF.
+# Calibrated on data/mock-dataset/dev only (78 claims, 208 right and 802 wrong question-clause pairs, verify.md):
+# - dense (bge-m3 cosine): right clauses 0.64 to 0.78, wrong ones up to 0.64; no threshold keeps every right clause
+#   and no wrong one, so above 1 it only orders the clauses and finds none alone;
+# - rerank: right clauses 0.45 (the deductible clause, amount question) to 1.00, wrong ones 0.22 at most; 0.35 sits
+#   between them.
+retrieval: keywords
+rerank: false
+rrf_k: 60
+dense_model: bge-m3
+dense_threshold: 1.01
+rerank_model: BAAI/bge-reranker-v2-m3
+rerank_threshold: 0.35
+rerank_candidates: 10
+
+# One template per question. Each {value} is filled by code from a verified record, never from the customer's text.
+templates:
+  dates: "Is {event_type} covered when the incident date {date} is within the policy dates {start} to {end}?"
+  cover_exclusion: "Is {event_type} covered or excluded under {coverage}?"
+  evidence: "What evidence must the claimant provide? Missing: {missing}."
+  contradictions: >-
+    What happens when the declared date, the damage description and the repair estimate contradict each other?
+    Signals: {signals}.
+  amount: "How is the payable amount computed from the repair estimate {amount} and the deductible {deductible}?"
+
+# The same questions without the claim's numbers and dates, for the two neural readers: the reranker gives the
+# deductible clause 0.45 for the amount question, and 0.01 once the question holds "1846.97 EUR" (verify.md).
+semantic_templates:
+  dates: "Is {event_type} covered when the incident date is within the policy dates?"
+  cover_exclusion: "Is {event_type} covered or excluded under {coverage}?"
+  evidence: "What evidence must the claimant provide? Missing: {missing}."
+  contradictions: >-
+    What happens when the declared date, the damage description and the repair estimate contradict each other?
+    Signals: {signals}.
+  amount: "How is the payable amount computed from the repair estimate and the deductible?"
+
+# How a clause names each guarantee of a policy. A clause naming none of them is a general clause.
+guarantees:
+  collision_damage: ["collision damage", "collision_damage"]
+  theft: ["theft"]
+  glass: ["glass", "windscreen", "windshield"]
+  third_party_liability: ["third party liability", "third_party_liability", "third-party liability"]
+
+# Each incident type of the claim form: the guarantee that covers it (none: no guarantee does) and its words.
+incident_types:
+  collision: {guarantee: collision_damage, words: ["collision"]}
+  theft: {guarantee: theft, words: ["theft"]}
+  glass: {guarantee: glass, words: ["glass", "windscreen"]}
+  mechanical_failure: {guarantee: null, words: ["mechanical failure", "mechanical_failure"]}
+
+# A clause holding one of these words is an exclusion.
+exclusion_words: ["excluded", "exclusion", "is not covered", "are not covered"]

@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-25613
+Vehicule: modele fictif VC-01 - Immatriculation: LL-685-JT
+Zone: latéral gauche
+Montant total TTC: 12400 EUR
+Date du devis: 2026-09-04
