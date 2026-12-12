@@ -82,7 +82,7 @@ body :is(input:not([type=file], [type=checkbox], [type=radio]), select, textarea
   border-radius: 13px;
 }
 body .intake-form-card :is(input, select, textarea)[aria-invalid="true"] { border-color: #c83030; }
-body :is(.notice, .demo-banner, .intake-import-row, .attachment-nav button, .intake-steps li) { border-radius: 14px; }
+body :is(.notice, .demo-banner, .intake-import-row, .intake-steps li) { border-radius: 14px; }
 body .badge { padding: 5px 9px; font-weight: 680; }
 body .badge-blue { color: #1241b6; background: #e2ebff; }
 body .badge-green { color: #126044; background: #e1f4e9; }

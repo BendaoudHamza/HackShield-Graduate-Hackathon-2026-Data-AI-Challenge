@@ -17,6 +17,12 @@ type Item = {
   attributes: { field: string; value: unknown; attachment_id: string; method: string; location: object }
 }
 
+async function openEvidenceExplorer(page: Page) {
+  // The explorer starts folded once the claim has a recommendation.
+  const folded = page.locator('#evidence-detail:not([open]) > summary')
+  if (await folded.count()) await folded.click()
+}
+
 async function continueTo(page: Page, heading: string) {
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
@@ -72,6 +78,7 @@ for (const scenario of scenarios) {
     await processClaim(uuid)
     await page.reload()
     await expect(page.getByText('Evidence saved', { exact: true })).toBeVisible({ timeout: 20_000 })
+    await openEvidenceExplorer(page)
     await page.getByText('EvidenceStore JSON', { exact: true }).click()
     const json = page.getByLabel('EvidenceStore JSON', { exact: true })
     const saved = JSON.parse(await json.innerText()) as { evidences: Item[] }
@@ -100,6 +107,8 @@ for (const scenario of scenarios) {
     const retry = await processClaim(uuid)
     expect(retry.stdout).toContain('No queued extraction.')
     await page.reload()
+    await expect(page.getByText('Evidence saved', { exact: true })).toBeVisible({ timeout: 20_000 })
+    await openEvidenceExplorer(page)
     await page.getByText('EvidenceStore JSON', { exact: true }).click()
     const reloaded = JSON.parse(await json.innerText()) as { evidences: Item[] }
     expect(reloaded.evidences.map((item) => item.evidence_id).sort())
