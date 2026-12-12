@@ -5,6 +5,7 @@ import os
 import signal
 import sys
 import time
+from collections.abc import Callable
 from importlib.util import find_spec
 from threading import Event, Thread
 from uuid import UUID
@@ -12,8 +13,7 @@ from uuid import UUID
 from .claim_decision import Stopwatch, decide, extraction_steps
 from .claim_reader import ClaimError, read_supabase
 from .document_fields import DOCUMENT_CATEGORIES
-from .estimate import paddle_models_cached
-from .evidence import extract_case_evidence, get_ocr_reader, official_evidence_store
+from .evidence import extract_case_evidence, official_evidence_store
 from .supabase_client import SupabaseError, SupabaseWorker
 
 DECISION_MIGRATION = "supabase/migrations/202612120001_vericlaim_claim_decisions.sql"
@@ -125,6 +125,29 @@ def decide_all_stored(worker: SupabaseWorker) -> int:
     return 1 if failures else 0
 
 
+def _windows_parent_closed_check() -> Callable[[], bool]:
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+
+    pipe = msvcrt.get_osfhandle(sys.stdin.fileno())
+    peek = ctypes.WinDLL("kernel32", use_last_error=True).PeekNamedPipe
+    peek.argtypes = (wintypes.HANDLE, wintypes.LPVOID, wintypes.DWORD,
+                     wintypes.LPDWORD, wintypes.LPDWORD, wintypes.LPDWORD)
+    peek.restype = wintypes.BOOL
+
+    def closed() -> bool:
+        # A blocking stdin read can stall Windows native model imports.
+        if peek(pipe, None, 0, None, None, None):
+            return False
+        error = ctypes.get_last_error()
+        if error in (109, 232, 233):  # Broken, closing, or disconnected pipe.
+            return True
+        raise ctypes.WinError(error)
+
+    return closed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true")
@@ -151,30 +174,28 @@ def main() -> int:
         return 1
 
     stop = Event()
+    parent_closed = None
     if args.stop_on_stdin_close:
-        def wait_for_parent() -> None:
-            try:
-                while os.read(sys.stdin.fileno(), 1):
+        if os.name == "nt":
+            parent_closed = _windows_parent_closed_check()
+        else:
+            def wait_for_parent() -> None:
+                try:
+                    while os.read(sys.stdin.fileno(), 1):
+                        pass
+                except OSError:
                     pass
-            except OSError:
-                pass
-            finally:
-                stop.set()
+                finally:
+                    stop.set()
 
-        Thread(target=wait_for_parent, daemon=True).start()
+            Thread(target=wait_for_parent, daemon=True).start()
         for signum in (signal.SIGINT, signal.SIGTERM):
             signal.signal(signum, lambda *_: stop.set())
 
     try:
         if not args.once:
-            if args.ocr_engine == "paddle" and paddle_models_cached():
-                print("[OCR] Loading cached PaddleOCR models.", flush=True)
-                try:
-                    get_ocr_reader("paddle")
-                except (ImportError, OSError, RuntimeError, ValueError) as error:
-                    print(f"[OCR] Could not warm up PaddleOCR ({type(error).__name__}).", file=sys.stderr)
             print("[OCR] Worker started. Waiting for submitted claims.", flush=True)
-        while not stop.is_set():
+        while not stop.is_set() and (parent_closed is None or not parent_closed()):
             try:
                 run = process_next(worker, claim_id=args.claim_id, ocr_engine=args.ocr_engine)
                 if run:
