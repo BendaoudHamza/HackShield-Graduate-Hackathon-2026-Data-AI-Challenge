@@ -31,3 +31,6 @@ outputs/integration/
 outputs/test_images/
 outputs/nova-full-test.zip
 outputs/evaluation/
+
+# Vite's shared publishable settings. Keep other environment files ignored.
+!/frontend/.env
